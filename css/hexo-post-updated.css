@@ -1,0 +1,16 @@
+/* 文章详情页的发布时间：可点击切换为更新时间 */
+.hexo-updated-toggle {
+  cursor: pointer;
+  border-bottom: 1px dashed currentColor;
+  transition: opacity 0.15s ease;
+}
+
+.hexo-updated-toggle:hover,
+.hexo-updated-toggle:focus-visible {
+  opacity: 0.75;
+}
+
+.hexo-updated-toggle:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}
