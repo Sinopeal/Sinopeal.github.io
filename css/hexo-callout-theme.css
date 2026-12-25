@@ -1,0 +1,220 @@
+/**
+ * Obsidian callout 配色修正。
+ *
+ * 由 scripts/callout.js 在 hexo-obsidian-callout.css 之后注入，两者配合使用。
+ *
+ * ── 修的是什么 ────────────────────────────────────────────────────────
+ * hexo-obsidian-callout 自带样式把每类 callout 的底色写死成深色（note 是 #202a36），
+ * 却又用 `@media (prefers-color-scheme: light)` 把文字色翻成深色（#1e293b）——
+ * 底色在那个 media 查询里没跟着翻。于是只要**系统**偏好是浅色，就是深字配深底，
+ * 正文直接看不见。
+ *
+ * 而 aurora 主题是按 document.body 上的 .theme-dark / .theme-light 切主题的
+ * （主题 JS 里：matchMedia("(prefers-color-scheme: dark)").matches ? "theme-dark" : "theme-light"，
+ * 之后用户手动切换只改 body 上的类）。两条轴对不上：
+ *
+ *              OS 浅色 + aurora 深色  →  插件翻字，aurora 还是深底  →  字看不见
+ *              OS 深色 + aurora 浅色  →  插件不翻，aurora 是浅底    →  字看不见
+ *   两个方向都会坏，所以下面深色、浅色两套都要写。
+ *
+ * ── 怎么修的 ──────────────────────────────────────────────────────────
+ * 改由 .theme-dark / .theme-light 驱动配色，彻底不理会 prefers-color-scheme。
+ * 所有选择器都带主题类前缀，特异性高于插件里的同名规则（插件最多 (0,0,2,0)，
+ * 这里是 (0,0,3,0) 起），因此既不依赖两份 CSS 的先后，也不会被 aurora 运行时
+ * 注入的样式盖掉，无需 !important。
+ *
+ * 要调色改这里即可，不用动 node_modules 里的插件样式。
+ */
+
+/* ══ 深色主题：沿用插件原本的深色配色，只把文字色钉死 ══════════════════ */
+
+.theme-dark .hexo-callout,
+.theme-dark details.hexo-callout {
+  --callout-text: #e9edf6;
+  --callout-muted: rgba(255, 255, 255, 0.65);
+  color: var(--callout-text);
+}
+
+/* 插件在浅色偏好下会把这几处改成深色调（对深底来说是错的），逐条还原 */
+.theme-dark .hexo-callout::before {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 65%);
+}
+
+.theme-dark .hexo-callout__icon {
+  color: #ffffff;
+  background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.25), transparent 65%);
+}
+
+.theme-dark .hexo-callout__icon::after {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.theme-dark .hexo-callout__chevron {
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+}
+
+.theme-dark .hexo-callout a {
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+}
+
+.theme-dark .hexo-callout__content blockquote {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ══ 浅色主题：深底换成同类色系的浅底，文字转深色 ══════════════════════ */
+
+.theme-light .hexo-callout,
+.theme-light details.hexo-callout {
+  --callout-text: #1e293b;
+  --callout-muted: rgba(15, 23, 42, 0.65);
+  color: var(--callout-text);
+  border-color: rgba(15, 23, 42, 0.08);
+  /* 下面的类型规则覆盖不到时的兜底色 */
+  --callout-bg: #eef1f6;
+  --callout-accent: #94a3b8;
+}
+
+/* 对应插件里那 9 组深色，色相保持一致，只把明度提上来 */
+.theme-light .hexo-callout[data-callout="note"] {
+  --callout-bg: #e9eef6;
+  --callout-accent: #7b93b5;
+}
+
+.theme-light .hexo-callout[data-callout="abstract"],
+.theme-light .hexo-callout[data-callout="tip"] {
+  --callout-bg: #e6f2f2;
+  --callout-accent: #4a8f8f;
+}
+
+.theme-light .hexo-callout[data-callout="info"],
+.theme-light .hexo-callout[data-callout="todo"],
+.theme-light .hexo-callout[data-callout="example"] {
+  --callout-bg: #e8f0fa;
+  --callout-accent: #5b87bd;
+}
+
+.theme-light .hexo-callout[data-callout="success"] {
+  --callout-bg: #e9f4ea;
+  --callout-accent: #4f8f61;
+}
+
+.theme-light .hexo-callout[data-callout="question"] {
+  --callout-bg: #f7f0e7;
+  --callout-accent: #a9763f;
+}
+
+.theme-light .hexo-callout[data-callout="warning"] {
+  --callout-bg: #fdf4e4;
+  --callout-accent: #c98a2b;
+}
+
+.theme-light .hexo-callout[data-callout="failure"],
+.theme-light .hexo-callout[data-callout="danger"],
+.theme-light .hexo-callout[data-callout="bug"] {
+  --callout-bg: #fbecee;
+  --callout-accent: #bf5561;
+}
+
+.theme-light .hexo-callout[data-callout="quote"] {
+  --callout-bg: #f1f1f1;
+  --callout-accent: #9a9a9a;
+}
+
+/* 插件里硬编码的白色装饰，浅底上会糊掉。图标是 stroke="currentColor" 的 SVG，
+   不改成深色就是白图标配浅底，等于没图标 */
+.theme-light .hexo-callout::before {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.05) 0%, rgba(15, 23, 42, 0) 65%);
+}
+
+.theme-light .hexo-callout__icon {
+  color: #1e293b;
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.theme-light .hexo-callout__icon::after {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.theme-light .hexo-callout__chevron {
+  background: rgba(15, 23, 42, 0.08);
+  color: inherit;
+}
+
+.theme-light .hexo-callout a {
+  text-decoration-color: rgba(15, 23, 42, 0.3);
+}
+
+.theme-light .hexo-callout__content blockquote {
+  color: rgba(15, 23, 42, 0.85);
+}
+
+/* 代码块保持深底浅字：浅底 callout 里的深色代码块是刻意留的，对比度反而最好，
+   和 aurora 自己的行内/块级代码观感也一致。这里只是把透明度调实一点。 */
+.theme-light .hexo-callout pre {
+  background: rgba(15, 23, 42, 0.35);
+  color: #f8fbff;
+}
+
+/* ══ callout 内的列表缩进 ═══════════════════════════════════════════════
+   aurora 给 .post-html 的 li 统一加了 2rem 的 margin-left（配合它自己的
+   ::before 圆点定位）。嵌进 callout 后，这个值与插件的内容缩进
+   （--callout-content-indent = 图标 2.6rem + 0.9rem）以及 ul 的
+   padding-inline-start（1.25rem）叠加，列表文字会退到 8rem 开外。
+   这里只清零 li 的额外外边距：圆点仍由 aurora 的 ::before 画在 ul 的
+   内边距里，列表整体回到与正文左缘基本对齐的位置；正文段落不受影响。 */
+
+.post-html .hexo-callout__content ul > li,
+.post-html .hexo-callout__content ol > li {
+  margin-left: 0;
+}
+
+/* ══ MCL 多列卡片（Obsidian `[!multi-column]`）══════════════════════════
+   Obsidian 里的 3 列排版来自 MCL 片段（.obsidian/snippets/MCL Multi Column.css），
+   博客没有这份片段。scripts/callout.js 把 multi-column 保留为独立类型后，
+   这里把外层 callout 的壳去掉、内容区改成网格：两个 [!multi-column] 块各含
+   3 张卡片，合起来就是 3×2。窄屏按断点退成 2 列 / 1 列。 */
+
+.hexo-callout[data-callout="multi-column"] {
+  margin: 1rem 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+/* 外层自带的 "Multi-column" 标题、渐变和左侧色条都不要 */
+.hexo-callout[data-callout="multi-column"]::before,
+.hexo-callout[data-callout="multi-column"]::after,
+.hexo-callout[data-callout="multi-column"] > .hexo-callout__header {
+  display: none;
+}
+
+.hexo-callout[data-callout="multi-column"] > .hexo-callout__content {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+/* 卡片间距交给 grid 的 gap，去掉插件自带的上下 margin 和过大的内容缩进 */
+.hexo-callout[data-callout="multi-column"] > .hexo-callout__content > .hexo-callout {
+  margin: 0;
+  --callout-icon-size: 2rem;
+  --callout-content-indent: 0;
+  padding: 0.9rem 1rem 1rem;
+}
+
+@media (max-width: 900px) {
+  .hexo-callout[data-callout="multi-column"] > .hexo-callout__content {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .hexo-callout[data-callout="multi-column"] > .hexo-callout__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

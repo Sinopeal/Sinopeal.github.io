@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <meta name="description" content="Sinopeal 博客的知识图谱：用点和线浏览文章之间的内链与标签关系。">
+    <title>知识图谱 · Sinopeal's Blog</title>
+    <link rel="preconnect" href="https://fonts.loli.net">
+    <link rel="stylesheet" href="https://fonts.loli.net/css?family=Rubik:300,400,500,600&display=swap">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div id="graph-app">
+      <div id="cy" role="application" aria-label="文章知识图谱"></div>
+
+      <header class="topbar glass">
+        <div class="brand">
+          <span id="brand-mark" class="brand-mark" aria-hidden="true"></span>
+          <div class="brand-copy">
+            <h1>知识图谱</h1>
+            <p id="stats">加载中…</p>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input
+            id="search"
+            type="search"
+            placeholder="搜索文章、标签…"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="搜索文章或标签"
+          >
+          <div id="search-results" class="search-results" hidden></div>
+        </div>
+
+        <div class="actions">
+          <button id="toggle-tags" class="btn is-active" type="button" aria-pressed="true">
+            标签关系
+          </button>
+          <button id="toggle-list" class="btn" type="button" aria-expanded="false">
+            列表
+          </button>
+          <button id="relayout" class="btn" type="button">
+            重新布局
+          </button>
+        </div>
+      </header>
+
+      <aside id="list-panel" class="side-panel glass" aria-label="文章列表" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>文章列表</h2>
+            <p>按分类浏览全部节点</p>
+          </div>
+          <button id="list-close" class="icon-btn" type="button" aria-label="关闭列表">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m6 6 12 12M18 6 6 18"></path>
+            </svg>
+          </button>
+        </div>
+        <div id="list-content" class="list-content"></div>
+      </aside>
+
+      <section id="legend" class="legend glass" aria-label="图例">
+        <div class="legend-head">
+          <span>分类</span>
+          <span class="legend-hint">点击聚焦</span>
+        </div>
+        <div id="legend-categories" class="legend-items"></div>
+        <div class="legend-divider"></div>
+        <div class="legend-lines">
+          <span><i class="line line-link"></i>文章内链</span>
+          <span><i class="line line-tag"></i>标签关系</span>
+        </div>
+      </section>
+
+      <div id="hint" class="hint glass" hidden></div>
+
+      <div class="controls glass" aria-label="视图控制">
+        <button id="zoom-in" class="icon-btn" type="button" title="放大" aria-label="放大">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+        </button>
+        <button id="zoom-out" class="icon-btn" type="button" title="缩小" aria-label="缩小">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14"></path>
+          </svg>
+        </button>
+        <button id="fit" class="icon-btn" type="button" title="适应画布" aria-label="适应画布">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"></path>
+          </svg>
+        </button>
+        <button id="fullscreen" class="icon-btn" type="button" title="全屏" aria-label="全屏">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M21 16v5h-5"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div id="tooltip" class="tooltip" hidden></div>
+
+      <div id="loading" class="overlay loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>正在构建知识图谱…</p>
+      </div>
+
+      <div id="error" class="overlay error" hidden>
+        <div class="overlay-card">
+          <h2>图谱加载失败</h2>
+          <p id="error-text"></p>
+          <button id="retry" class="btn" type="button">重试</button>
+        </div>
+      </div>
+
+      <div id="empty" class="overlay empty" hidden>
+        <div class="overlay-card">
+          <h2>暂无关系数据</h2>
+          <p>发布文章后，图谱会在这里出现。</p>
+        </div>
+      </div>
+
+      <noscript>
+        <div class="overlay noscript">
+          <div class="overlay-card">
+            <h2>需要 JavaScript</h2>
+            <p>知识图谱需要 JavaScript 才能绘制。你可以直接浏览
+              <a href="/archives/">归档</a> 或 <a href="/tags/">标签</a>。
+            </p>
+          </div>
+        </div>
+      </noscript>
+    </div>
+
+    <script src="vendor/cytoscape.min.js"></script>
+    <script src="vendor/d3.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

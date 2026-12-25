@@ -1,0 +1,83 @@
+/**
+ * Mermaid 图表容器样式。
+ *
+ * 渲染由 source/js/mermaid-init.js 完成：它把 .language-mermaid 里的
+ * <pre><code> 源码替换成 SVG，并给容器加上 .mermaid-rendered。
+ *
+ * 主题的 div[class^=language-] 自带 overflow:hidden / 圆角 / 阴影，这里把
+ * 渲染后的容器去掉代码块外观，宽图允许横向滚动，SVG 在正文中居中。
+ */
+
+/* ══ 加载中 / 未渲染：隐藏源码，避免先闪出一段 mermaid 代码 ══════════
+   只由脚本成功启动并扫描到节点后写入的 queued / rendering 状态触发隐藏；
+   如果 mermaid-init.js 没加载、JS 报错或渲染失败（error 状态），源码照常显示，
+   不会永久停在"图表加载中…"。已渲染过的元素（主题切换重渲）保留旧 SVG 不闪。 */
+.post-html .language-mermaid:not(.mermaid-rendered)[data-mermaid-state="queued"],
+.post-html .language-mermaid:not(.mermaid-rendered)[data-mermaid-state="rendering"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 5rem;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-dim, #8a8a8a);
+  font-size: 0.875rem;
+}
+
+.post-html .language-mermaid:not(.mermaid-rendered)[data-mermaid-state="queued"] > *,
+.post-html .language-mermaid:not(.mermaid-rendered)[data-mermaid-state="rendering"] > * {
+  display: none;
+}
+
+.post-html .language-mermaid:not(.mermaid-rendered)[data-mermaid-state="queued"]::before,
+.post-html .language-mermaid:not(.mermaid-rendered)[data-mermaid-state="rendering"]::before {
+  content: "图表加载中…";
+}
+
+/* ══ 渲染完成后的容器与 SVG ═══════════════════════════════════════════ */
+
+.post-html .language-mermaid.mermaid-rendered {
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0.5rem 0;
+}
+
+.post-html .language-mermaid.mermaid-rendered svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+/* ══ 标签文字复位 ════════════════════════════════════════════════════
+   aurora 的 .post-html p 给正文段落设了 font-size:1rem / line-height:1.5rem /
+   overflow-wrap:break-word，而主题 html 的根字号是 18px；Mermaid 是在 .post-html
+   之外按 16px 测量完标签宽高后再把 SVG 塞进来的。这些规则会在标签上把文字放大到
+   18px 并撑高行高，导致文字超出节点框、边缘标签被 foreignObject 裁剪。
+   这里把标签内 <p> 恢复成继承 Mermaid SVG 自身的字体与行高。 */
+.post-html .language-mermaid.mermaid-rendered svg p {
+  margin: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: normal;
+}
+
+/* ══ 去掉边标签的灰色底 ══════════════════════════════════════════════
+   Mermaid 主题给 edgeLabel / labelBkg / 背景 rect 填了半透明灰色底
+   （#id .edgeLabel 规则特异性很高，需要 !important 才能覆盖）。 */
+.post-html .language-mermaid.mermaid-rendered .edgeLabel,
+.post-html .language-mermaid.mermaid-rendered .edgeLabel p,
+.post-html .language-mermaid.mermaid-rendered .labelBkg {
+  background-color: transparent !important;
+}
+
+.post-html .language-mermaid.mermaid-rendered .edgeLabel rect {
+  background-color: transparent !important;
+  fill: transparent !important;
+  opacity: 0 !important;
+}
